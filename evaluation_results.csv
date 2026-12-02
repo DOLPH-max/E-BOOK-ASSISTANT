@@ -1,0 +1,13 @@
+﻿question_number,question,expected_page,vector_top5_pages,vector_hit,hybrid_top5_pages,hybrid_hit
+1,What is Ohm's law?,79,"330, 79, 123, 316, 230",True,"330, 79, 83, 123, 83",True
+2,How do you calculate the equivalent resistance of resistors in series?,77,"77, 140, 142, 142, 159",True,"77, 116, 142, 142, 77",True
+3,How do you calculate the equivalent resistance of resistors in parallel?,112,"116, 140, 112, 114, 118",True,"116, 118, 114, 112, 142",True
+4,What is Kirchhoff's voltage law?,42,"42, 115, 82, 96, 7",True,"115, 82, 334, 42, 215",True
+5,How is electrical power calculated in a DC circuit?,81,"5, 100, 40, 106, 98",False,"40, 106, 100, 434, 10",False
+6,How does a voltage divider circuit work?,82,"103, 91, 127, 331, 144",False,"115, 331, 91, 127, 146",False
+7,What is the time constant of an RC circuit?,275,"275, 309, 308, 84, 68",True,"279, 286, 279, 275, 308",True
+8,How does a semiconductor diode behave under forward bias?,31,"92, 31, 56, 39, 92",True,"39, 56, 31, 32, 92",True
+9,How does a Zener diode regulate voltage?,78,"78, 111, 47, 47, 48",True,"35, 47, 78, 78, 49",True
+10,What are the operating regions of a bipolar junction transistor?,90,"90, 90, 29, 8, 111",True,"90, 90, 111, 266, 116",True
+11,How is the drain current of a JFET calculated?,282,"270, 291, 315, 268, 291",False,"316, 268, 269, 269, 270",False
+12,How is the voltage gain of a JFET common-source amplifier calculated?,306,"306, 356, 361, 360, 320",True,"356, 360, 306, 319, 348",True

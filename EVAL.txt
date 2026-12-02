@@ -1,0 +1,13 @@
+# E-BOOK-ASSISTANT – Evaluation Questions
+
+## Test Question 1
+
+**Question:** What is Ohm's law?
+
+**Expected textbook:** DC Electrical Circuit Analysis (Fiore)
+
+**Expected PDF page:** 79
+
+**Vector-only search result:** Page 79 appeared at position 2.
+
+**Expected evaluation:** Page 79 should appear within the top 5 search results.
