@@ -1,70 +1,73 @@
-# E-Book Assistant
+# E-BOOK-ASSISTANT
 
-An AI-powered textbook question-answering application for electrical and electronic engineering. It retrieves relevant information from two Fiore textbooks, generates answers with textbook page citations, and provides engineering calculators.
+An AI-powered textbook assistant built for the EDIO Labs AI & Research Internship Challenge. It answers electronics questions using two Fiore textbooks, provides textbook page references, and performs engineering calculations.
 
 ## Features
 
-- **Book Chat:** Ask questions about the two Fiore textbooks.
-- **Source citations:** Answers include textbook titles and PDF page numbers.
-- **Hybrid retrieval:** Combines FAISS vector search and BM25 keyword search.
-- **Reranking:** Uses a CrossEncoder reranker to improve the ordering of retrieved passages.
-- **Engineering calculator:** Provides seven calculation options using SymPy.
-- **Streamlit interface:** Interactive Book Chat and Calculator tabs.
-- **Fallback response:** Indicates when the textbooks do not contain sufficient information.
+- **Book Chat:** Ask electronics questions and receive answers grounded in textbook content.
+- **Source Citations:** Answers include textbook references and PDF page numbers.
+- **Hybrid Search:** Combines FAISS vector search and BM25 keyword search.
+- **Reranking:** Uses a CrossEncoder to rerank retrieved passages.
+- **Engineering Calculator:** Supports seven electronics and electrical engineering calculations.
+- **Reliable Fallback:** If the textbooks do not contain the answer, the assistant says so instead of guessing.
 
-## Architecture
+## System Architecture
 
 ```mermaid
 flowchart TD
-    A[Two Fiore Textbooks] --> B[PDF Ingestion]
-    B --> C[Text Extraction and Chunking]
-    C --> D[Chunks JSONL]
-    D --> E[FAISS Vector Index]
-    D --> F[BM25 Keyword Index]
-
-    G[User Question] --> H[Hybrid Retrieval]
-    E --> H
-    F --> H
-    H --> I[Reciprocal Rank Fusion]
-    I --> J[Top 15 Candidates]
-    J --> K[CrossEncoder Reranking]
-    K --> L[Best 5 Passages]
-    L --> M[Gemini LLM]
-    M --> N[Answer with Page Citations]
-
-    O[Streamlit UI] --> G
-    N --> O
-
-    O --> P[Engineering Calculator]
-    P --> Q[SymPy Calculations]
+    A[User Question] --> B[Streamlit App]
+    B --> C[Vector Search - FAISS]
+    B --> D[BM25 Keyword Search]
+    C --> E[Reciprocal Rank Fusion]
+    D --> E
+    E --> F[CrossEncoder Reranking]
+    F --> G[Top 5 Passages]
+    G --> H[Groq LLM]
+    H --> I[Answer with Textbook Citations]
+    I --> B
 ```
 
-## Technology Stack
+## Retrieval Methods
 
-- Python
-- Streamlit
-- FAISS
-- BM25
-- Sentence Transformers
-- BAAI/bge-reranker-base
-- Google Gemini API
-- SymPy
+### Baseline: Vector-only Retrieval
 
-## Retrieval Pipeline
+The baseline system uses FAISS vector search to retrieve the five most relevant textbook passages based on semantic similarity.
 
-1. Extract text from both PDF textbooks.
-2. Split extracted text into searchable chunks.
-3. Generate vector embeddings and build a FAISS index.
-4. Retrieve candidates using vector search and BM25.
-5. Combine rankings using Reciprocal Rank Fusion.
-6. Select the top 15 candidates.
-7. Rerank candidates using a CrossEncoder.
-8. Send the best 5 passages to Gemini.
-9. Generate an answer with textbook citations.
+### Improved: Hybrid Retrieval with Reranking
 
-## Calculator
+The improved pipeline:
+1. Retrieves candidates using FAISS vector search.
+2. Retrieves keyword matches using BM25.
+3. Combines both rankings using Reciprocal Rank Fusion (RRF).
+4. Reranks the top 15 candidates using a CrossEncoder.
+5. Sends the best five passages to the language model.
 
-The application includes seven calculation options:
+## Evaluation: Baseline vs Improved
+
+Both retrieval systems were tested using the same 12-question evaluation dataset and the same expected textbook pages.
+
+| Metric | Baseline | Improved |
+|---|---:|---:|
+| Retrieval method | Vector-only | Hybrid + Reranker |
+| Questions tested | 12 | 12 |
+| Top-5 hits | 9 | 9 |
+| Top-5 hit rate | 75% | 75% |
+
+### Results and Analysis
+
+The baseline vector-only retrieval achieved a top-5 hit rate of 75% (9 out of 12 questions).
+
+The improved hybrid retrieval and reranking pipeline also achieved 75% (9 out of 12 questions).
+
+Although the improved pipeline combines semantic search, keyword search, Reciprocal Rank Fusion, and CrossEncoder reranking, it did not increase the measured top-5 hit rate on this evaluation dataset.
+
+Three questions missed their expected pages in both evaluation results: Q5, Q6, and Q11.
+
+This evaluation demonstrates the implementation of the improved retrieval architecture while identifying opportunities for further optimization.
+
+## Engineering Calculator
+
+The calculator supports seven operations:
 
 1. Ohm's Law
 2. Electrical Power
@@ -74,33 +77,14 @@ The application includes seven calculation options:
 6. JFET Drain Current
 7. JFET Common-Source Voltage Gain
 
-SymPy is used for symbolic and numerical calculations.
-
-## Evaluation
-
-The retrieval systems were evaluated using the same 12-question test set. A question counts as a Top-5 hit when its expected supporting PDF page appears among the five retrieved pages.
-
-| Metric | Vector-only baseline | Hybrid + reranker |
-|---|---:|---:|
-| Test questions | 12 | 12 |
-| Top-5 hits | 9 | 9 |
-| Top-5 hit rate | 75% | 75% |
-
-**Observation:** Both methods achieved a 75% Top-5 hit rate on this test set. The hybrid retrieval and reranking pipeline is implemented, but it did not increase the measured hit rate in this evaluation.
-
-Questions not retrieved at the expected page in the Top 5:
-- Electrical power
-- Voltage divider
-- JFET drain current
-
-Detailed results are available in `evaluation_results.csv`.
+Calculations use SymPy and display the corresponding textbook formula references.
 
 ## Project Setup
 
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/DOLPH-max/E-BOOK-ASSISTANT.git
 cd E-BOOK-ASSISTANT
 ```
 
@@ -108,48 +92,50 @@ cd E-BOOK-ASSISTANT
 
 Windows:
 
-```cmd
+```bash
 python -m venv venv
 venv\Scripts\activate
 ```
 
 ### 3. Install dependencies
 
-```cmd
+```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configure the Gemini API key
+### 4. Configure the Groq API key
 
 Create a `.env` file in the project folder:
 
 ```env
-GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+GROQ_API_KEY=YOUR_GROQ_API_KEY
 ```
 
-Do not upload this file to GitHub.
+Never upload `.env` to GitHub.
+
+For Streamlit Community Cloud, configure the key under the app's Secrets settings instead.
 
 ### 5. Add the textbooks
 
-Place the two required Fiore PDF textbooks inside the `BOOK` folder. The PDF files are not included in this repository.
+Place the two required Fiore PDF textbooks inside the `BOOK` folder. The original PDFs are not included in this repository.
 
 ### 6. Build the search index
 
-```cmd
+```bash
 python ingest.py
 ```
 
 ### 7. Launch the application
 
-```cmd
+```bash
 streamlit run app.py
 ```
 
 ## Evaluation
 
-Run the evaluation script:
+Run:
 
-```cmd
+```bash
 python eval.py
 ```
 
@@ -169,12 +155,14 @@ The results are saved in `evaluation_results.csv`.
 | `evaluation_results.csv` | Evaluation results |
 | `chunks.jsonl` | Extracted textbook chunks |
 | `chunks.faiss` | Vector search index |
+| `requirements.txt` | Python dependencies |
 
 ## Security
 
-- API keys are stored in `.env`.
-- `.env` must not be committed to GitHub.
+- API keys are stored in local `.env` files or Streamlit Cloud Secrets.
+- `.env` must never be committed to GitHub.
 - Original textbook PDFs are excluded from the repository.
+- Ensure that any extracted textbook content shared publicly complies with applicable permissions.
 
 ## Future Improvements
 
@@ -186,4 +174,3 @@ The results are saved in `evaluation_results.csv`.
 ## Author
 
 EDIO Labs AI & Research Internship Challenge Project.
-# E-BOOK-ASSISTANT
