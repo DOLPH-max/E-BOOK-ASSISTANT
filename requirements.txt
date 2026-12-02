@@ -1,0 +1,9 @@
+streamlit
+python-dotenv
+groq
+google-genai
+rank-bm25
+sentence-transformers
+faiss-cpu
+numpy
+sympy

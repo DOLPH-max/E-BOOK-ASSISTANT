@@ -1,4 +1,19 @@
+import os
 import streamlit as st
+
+# Load Streamlit Cloud secrets for answer.py
+try:
+    for key in (
+        "GROQ_API_KEY",
+        "GEMINI_API_KEY",
+        "LLM_PROVIDER",
+        "GROQ_MODELS",
+        "GEMINI_MODELS",
+    ):
+        if key in st.secrets:
+            os.environ[key] = str(st.secrets[key])
+except Exception:
+    pass
 
 from answer import answer_question
 from calculator import (
