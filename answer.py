@@ -18,7 +18,7 @@ load_dotenv()                                   # reads GEMINI_API_KEY from the 
 # Which AI writes the answers: "groq" (free, fast) or "gemini".
 PROVIDER = os.getenv("LLM_PROVIDER", "groq").lower()
 GROQ_MODELS = [m.strip() for m in os.getenv(
-    "GROQ_MODELS", "llama-3.3-70b-versatile,llama-3.1-8b-instant").split(",") if m.strip()]
+    "GROQ_MODELS", "openai/gpt-oss-20b").split(",") if m.strip()]
 GEMINI_MODELS = [m.strip() for m in os.getenv(
     "GEMINI_MODELS", "gemini-2.5-flash,gemini-3.5-flash,gemini-2.5-flash-lite").split(",") if m.strip()]
 TIMEOUT_SECONDS = 30    # never wait longer than this for one AI call
